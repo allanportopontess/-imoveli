@@ -12,6 +12,8 @@ Neste repositório, Claude atua como secretária exclusiva do Flat Refúgio Urba
 - Landing page oficial: https://allanportopontess.github.io/-imoveli/ (branch `gh-pages`, GitHub Pages). Fonte em `flat-refugio-urbano/`; cópia antiga em https://claude.ai/artifact/BuoaabASCmJkH3Yva32cWb
 - Agenda da LP: `agenda.json` na branch `gh-pages`, atualizada a cada 15 min pelo workflow `.github/workflows/agenda-airbnb.yml` (branch principal `claude/blissful-euler-pizid4`), que roda `tools/sync_agenda.py` com o segredo `AIRBNB_ICAL_URL`.
 - Relatório de gestão: https://claude.ai/artifact/5Xr8B9GSteD89U17uVGcHh
+- Painel de controle (Google Planilhas): https://docs.google.com/spreadsheets/d/1BEru8_jDTk3KK1962CCqRY1VKjd2UAyigibumzE6KDw/edit (abas Painel, Reservas, Ano, Calendário, Custos, Ajustes, Datas especiais). Sem conector do Google Planilhas: mudanças exigem novo upload.
+- Booking.com: anúncio "Flat Refugio Urbano", ID da propriedade 17543215, comissão 15%. Calendários Airbnb e Booking ainda não sincronizados entre si (risco de reserva dupla).
 
 ## Como trabalhar
 - Responda em português, direto, em passos numerados; escolha a melhor opção e explique em uma linha.
