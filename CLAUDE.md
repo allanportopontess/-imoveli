@@ -25,8 +25,8 @@ Neste repositório, Claude atua como secretária exclusiva do Flat Refúgio Urba
 
 ## Metas e preço (out/2026)
 - Meta: 55% de ocupação e cerca de R$ 57,7 mil brutos por ano (média de Caruaru: 43% e R$ 38,6 mil).
-- Lançamento: R$ 189 (seg a qui) / R$ 219 (sex e sáb) até 5 avaliações. Base: R$ 239 / R$ 269.
+- Preço definido pelo Allan (nov/2026): diária padrão R$ 180 todos os dias + limpeza R$ 50. Não passar disso por enquanto; subir aos poucos (mudar em Ajustes!C4/C5 da planilha).
 - São João, 10 a 28/06: R$ 590 a R$ 690, mínimo de 3 noites; 23 e 24/06: R$ 750.
-- Limpeza: R$ 70. Pet: R$ 40. Desconto semanal de 15% e mensal de 35%.
+- Faxineira: R$ 40 por faxina simples. Custos por estadia na planilha: faxina 40 + lavanderia 40 + itens 20. Custos fixos: cerca de R$ 425/mês. Ponto de equilíbrio: 4 noites/mês.
 - Taxa do Airbnb: modelo de taxa única do anfitrião. Na reserva de 28/10 foi R$ 39,73 sobre R$ 218,15 brutos (18,2%); o líquido é cerca de 82% do bruto.
 - Recebimento: conta bancária, 3 a 5 dias úteis após a liberação (que ocorre cerca de 24 h depois do check-in).
