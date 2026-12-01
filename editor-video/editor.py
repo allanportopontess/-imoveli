@@ -188,7 +188,7 @@ def modelos(modo):
      (r"len[cç][oó][ií]s|forros", "cardcama", card("check", "Cama alinhada", "como num hotel"), 2.3, None),
      (r"h[oó]spede percebe", "cardaval", card("star", "O hóspede percebe", "e comenta na avaliação"), 2.4, None),
      (r"divis[oó]ria", "carddiv", card("tag", "Divisória metálica", "separa sem fechar"), 2.4, None),
-     (r"estofad", "cardest", card("check", "Cabeceira estofada"), 2.0, None),
+     (r"estofad|cabeceira", "cardest", card("check", "Cabeceira estofada"), 2.0, None),
      (r"self.?check", "cardself", card("key", "Self check-in", "entrada sem precisar estar aqui"), 2.8, None),
     ]
     if modo == "organico":
@@ -336,8 +336,8 @@ def main():
             g.append(f"[{k}:v]format=yuva420p,fade=t=in:st=0:d=0.18:alpha=1,fade=t=out:st={d-0.18:.2f}:d=0.18:alpha=1,setpts=PTS+{e['start']:.2f}/TB[bk{i}]")
             g.append(f"{last}[bk{i}]overlay=eof_action=pass:shortest=0[ob{i}]"); last = f"[ob{i}]"; e["_k"] = k; k += 1
     # nome nos 3 primeiros segundos
-    g.append(f"[1:v]format=rgba,fade=t=in:st=0.4:d=0.25:alpha=1,fade=t=out:st=3.0:d=0.3:alpha=1[nm]")
-    g.append(f"{last}[nm]overlay=x=0:y='if(lt(t,0.7),40*(1-(t-0.4)/0.3),0)':enable='between(t,0.4,3.3)'[o_nm]"); last = "[o_nm]"
+    g.append(f"[1:v]format=rgba,fade=t=in:st=0.4:d=0.25:alpha=1,fade=t=out:st=2.0:d=0.3:alpha=1[nm]")
+    g.append(f"{last}[nm]overlay=x=0:y='if(lt(t,0.7),40*(1-(t-0.4)/0.3),0)':enable='between(t,0.4,2.3)'[o_nm]"); last = "[o_nm]"
     # callouts
     for i, e in enumerate(plano):
         if "png" in e:
