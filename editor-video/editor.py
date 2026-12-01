@@ -64,15 +64,15 @@ def cortar(src, segs, out):
          "-c:v", "libx264", "-crf", "17", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", out])
 
 # 3 ----------------------------------------------------------------- transcrever
-def transcrever(p):
+def transcrever(p, roteiro=None):
     from faster_whisper import WhisperModel
     import numpy as np
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
                          capture_output=True).stdout
     audio = np.frombuffer(raw, dtype=np.float32)
-    m = WhisperModel("small", device="cpu", compute_type="int8")
+    m = WhisperModel(os.environ.get("WHISPER_MODEL", "small"), device="cpu", compute_type="int8")
     segs, info = m.transcribe(audio, language="pt", word_timestamps=True, vad_filter=True,
-                              initial_prompt="Arquiteto, flat, Airbnb, Booking, nota 9,3, guia de 29 páginas, 37 reais, link na bio.")
+                              initial_prompt=(roteiro or "Arquiteto, flat, Airbnb, Booking, nota 9,3, guia de 29 páginas, 37 reais, link na bio."))
     words = []
     for s in segs:
         for w in s.words:
@@ -81,22 +81,41 @@ def transcrever(p):
     return limpar_palavras(words)
 
 CORRECOES = {"pressificar": "precificar", "presificar": "precificar", "óspede": "hóspede", "ospede": "hóspede",
-             "óspedes": "hóspedes", "airbnb,": "Airbnb,", "aerbnb": "Airbnb", "bookin": "Booking"}
+             "óspedes": "hóspedes", "amfitriando": "Anfitrião", "anfitriando": "Anfitrião", "opressão": "precisar", "óspero": "hóspede", "anfitriano": "Anfitrião", "anfitriões": "Anfitrião", "ospero": "hóspede", "airbnb,": "Airbnb,", "aerbnb": "Airbnb", "bookin": "Booking"}
 
 def limpar_palavras(words):
     out = []
     for w in words:
         t = w["w"]
-        if out and re.match(r"^[,.;:!?]", t):          # pontuação solta volta para a palavra anterior
+        if out and re.match(r"^[,.;:!?-]", t):          # pontuação solta volta para a palavra anterior
             out[-1]["w"] += t; out[-1]["end"] = max(out[-1]["end"], w["end"]); continue
         base = re.sub(r"[,.;:!?]+$", "", t); fim = t[len(base):]
         low = base.lower()
+        if low == "conchegante" and out and out[-1]["w"].lower() == "a":   # "a conchegante" -> "aconchegante"
+            out[-1]["w"] = "aconchegante" + fim; out[-1]["end"] = w["end"]; continue
         if low in CORRECOES: t = CORRECOES[low] + fim
         w = dict(w); w["w"] = t; out.append(w)
+    if out and out[0]["w"].strip(",.").lower() == "e" and out[0]["end"] - out[0]["start"] < 0.4:
+        out = out[1:]                                  # "E" solto no começo
     # tempos sempre crescentes
     for i in range(1, len(out)):
         if out[i]["start"] < out[i-1]["end"]: out[i-1]["end"] = max(out[i-1]["start"] + 0.05, out[i]["start"])
     return out
+
+def corrigir_frases(words, regras):
+    norm = lambda x: re.sub(r"[^\w]", "", x.lower())
+    for r in regras:
+        de, para = [norm(x) for x in r["de"]], r["para"]
+        i = 0
+        while i + len(de) <= len(words):
+            if [norm(w["w"]) for w in words[i:i + len(de)]] == de:
+                t0, t1 = words[i]["start"], words[i + len(de) - 1]["end"]
+                pesos = [max(len(p), 2) for p in para]; tot = sum(pesos); cur = t0; novos = []
+                for p, pw in zip(para, pesos):
+                    d = (t1 - t0) * pw / tot; novos.append({"w": p, "start": round(cur, 2), "end": round(cur + d, 2)}); cur += d
+                words[i:i + len(de)] = novos; i += len(novos)
+            else: i += 1
+    return words
 
 # 4 --------------------------------------------------------------------- legenda
 def ass_time(t):
@@ -148,6 +167,7 @@ ICON = {
  "book": '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>',
  "tag": '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13 13 20a2 2 0 0 1-3 0l-7-7V4h9l8 8a2 2 0 0 1 0 1z"/><circle cx="7.5" cy="7.5" r="1.2" fill="#fff"/></svg>',
  "star": '<svg viewBox="0 0 24 24" fill="#fff"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg>',
+ "key": '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3M14 9l2 2"/></svg>',
  "link": '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
 }
 def card(icon, t1, t2=""):
@@ -162,6 +182,14 @@ def modelos(modo):
      (r"29 p[aá]ginas|vinte e nove", "guia", None, 2.4, "guia"),
      (r"sem reforma cara|reforma cara", "cardtag", card("tag", "SEM REFORMA CARA"), 2.0, None),
      (r"airbnb", "chips2", ["Airbnb", "Booking"], 2.0, None),
+    ]
+    m += [
+     (r"luz indireta|ilumina[cç][aã]o quente", "cardluz", card("star", "Luz indireta", "iluminação quente"), 2.6, None),
+     (r"len[cç][oó][ií]s|forros", "cardcama", card("check", "Cama alinhada", "como num hotel"), 2.3, None),
+     (r"h[oó]spede percebe", "cardaval", card("star", "O hóspede percebe", "e comenta na avaliação"), 2.4, None),
+     (r"divis[oó]ria", "carddiv", card("tag", "Divisória metálica", "separa sem fechar"), 2.4, None),
+     (r"estofad", "cardest", card("check", "Cabeceira estofada"), 2.0, None),
+     (r"self.?check", "cardself", card("key", "Self check-in", "entrada sem precisar estar aqui"), 2.8, None),
     ]
     if modo == "organico":
         m.append((r"37 reais|trinta e sete", "preco", None, 2.6, None))
@@ -213,7 +241,8 @@ CSS = f"""@import url('https://fonts.googleapis.com/css2?family=Anton&family=Plu
 """
 def html_overlay(e, modo):
     t = e["tipo"]
-    if t == "nota": body = f'<div class="wrap" style="top:170px"><div class="nota"><div class="n">9,3</div><div><b>Fantástico</b><span>nota dos hóspedes no Booking</span></div></div></div>'
+    if t.startswith("card"): body = f'<div class="wrap" style="top:190px">{e["html"]}</div>'
+    elif t == "nota": body = f'<div class="wrap" style="top:170px"><div class="nota"><div class="n">9,3</div><div><b>Fantástico</b><span>nota dos hóspedes no Booking</span></div></div></div>'
     elif t in ("chips", "chips2"): body = '<div class="wrap" style="top:200px"><div class="chips">' + "".join(f'<div class="chip">{c}</div>' for c in e["html"]) + '</div></div>'
     elif t == "cardtag": body = f'<div class="wrap" style="top:190px">{e["html"]}</div>'
     elif t == "guia": body = f'<div class="wrap" style="top:150px">{card("book", "Guia de 29 páginas", "do ajuste ao anúncio")}</div>'
@@ -258,13 +287,15 @@ def whoosh(out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("entrada"); ap.add_argument("--modo", default="organico", choices=["organico", "anuncio"])
-    ap.add_argument("--saida", default="saida.mp4"); ap.add_argument("--manter", action="store_true")
+    ap.add_argument("--saida", default="saida.mp4"); ap.add_argument("--roteiro", default=None); ap.add_argument("--corrige", default=None); ap.add_argument("--manter", action="store_true")
     a = ap.parse_args()
     tmp = Path(tempfile.mkdtemp(prefix="edit_"))
     print("1/6 normalizando"); n = tmp / "n.mp4"; normalizar(a.entrada, n)
     print("2/6 cortando pausas"); segs = segmentos_fala(n, duration(n)); c = tmp / "c.mp4"; cortar(n, segs, c)
     total = duration(c); print(f"   {len(segs)} trechos, {duration(n):.1f}s -> {total:.1f}s")
-    print("3/6 transcrevendo"); words = transcrever(c)
+    print("3/6 transcrevendo"); words = transcrever(c, Path(a.roteiro).read_text(encoding="utf-8") if a.roteiro else None)
+    (Path(a.saida).with_suffix(".transcricao.txt")).write_text(" ".join(w["w"] for w in words), encoding="utf-8")
+    if a.corrige: words = corrigir_frases(words, json.load(open(a.corrige, encoding="utf-8")))
     (Path(a.saida).with_suffix(".transcricao.txt")).write_text(" ".join(w["w"] for w in words), encoding="utf-8")
     json.dump(words, open(tmp / "words.json", "w"), ensure_ascii=False)
     print("   ", " ".join(w["w"] for w in words)[:300])
