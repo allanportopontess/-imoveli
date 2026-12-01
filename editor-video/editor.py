@@ -173,7 +173,20 @@ ICON = {
 def card(icon, t1, t2=""):
     return (f'<div class="card"><div class="ic">{ICON[icon]}</div><div><b>{t1}</b>' + (f'<span>{t2}</span>' if t2 else '') + '</div></div>')
 
+REGRAS_EXTERNAS = None
+
+def modelos_externos():
+    m = []
+    for r in REGRAS_EXTERNAS:
+        html = None
+        if "card" in r: html = card(*r["card"])
+        elif "chips" in r: html = r["chips"]
+        elif r["tipo"] in ("pip", "hook", "pergunta"): html = r
+        m.append((r["rx"], r["tipo"], html, r.get("dur", 2.2), r.get("asset")))
+    return m
+
 def modelos(modo):
+    if REGRAS_EXTERNAS is not None: return modelos_externos()
     """(regex, tipo, html, duração, asset_broll)"""
     m = [
      (r"9\s?,\s?3|nove v[ií]rgula (?:tr[eê]s|3)", "nota", None, 2.3, "depois_quarto"),
@@ -216,8 +229,8 @@ def planejar(words, total, modo):
         if e["asset"]:
             if e["start"] < ult_broll_fim + 0.6: e["asset"] = None
             else: ult_broll_fim = e["start"] + e["dur"]
-        e["fim"] = min(e["start"] + e["dur"], total - 2.6)
-        if e["fim"] - e["start"] > 0.8: out.append(e)
+        e["fim"] = min(e["start"] + e["dur"], total - 2.45)
+        if e["fim"] - e["start"] > 0.6: out.append(e)
     return out
 
 # 6 ------------------------------------------------------------- imagens (PNG)
@@ -237,11 +250,30 @@ CSS = f"""@import url('https://fonts.googleapis.com/css2?family=Anton&family=Plu
 .end{{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,10,46,.96) 0%,rgba(26,10,46,.7) 45%,rgba(26,10,46,0) 75%)}}
 .endt{{position:absolute;left:0;right:0;bottom:300px;text-align:center}}.endt .a{{display:inline-grid;place-items:center;width:130px;height:130px;border-radius:50%;background:{ROSA};margin-bottom:26px}}.endt .a svg{{width:74px;height:74px}}
 .endt b{{display:block;font-family:'Anton',sans-serif;font-size:118px;font-weight:400;letter-spacing:.01em;line-height:1;text-transform:uppercase}}.endt span{{display:block;font-size:38px;color:{ROSA_SOFT};font-weight:600;margin-top:14px}}
+.pipc{{background:#fff;padding:12px;border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,.55)}}.pipc img{{display:block;width:360px;height:450px;object-fit:cover;border-radius:16px}}
+.pipl{{margin:-22px auto 0;position:relative;width:max-content;background:{ROSA};color:#fff;font-weight:800;font-size:28px;padding:10px 22px;border-radius:30px;box-shadow:0 10px 26px rgba(0,0,0,.4)}}
+.hook{{font-family:'Anton',sans-serif;font-size:96px;line-height:1.02;text-transform:uppercase;text-align:center;text-shadow:0 6px 30px rgba(0,0,0,.65)}}.hook em{{font-style:normal;color:{ROSA}}}
+.perg{{background:{ROXO};border:3px solid {ROSA};border-radius:60px;padding:24px 54px;font-size:64px;font-weight:800;box-shadow:0 18px 50px rgba(0,0,0,.5)}}
 .handle{{position:absolute;left:0;right:0;bottom:226px;text-align:center;font-size:34px;font-weight:800;color:{ROSA}}}
 """
 def html_overlay(e, modo):
     t = e["tipo"]
-    if t.startswith("card"): body = f'<div class="wrap" style="top:190px">{e["html"]}</div>'
+    if t == "pip":
+        import base64, io
+        from PIL import Image
+        im = Image.open(e["html"]["img"]).convert("RGB"); im.thumbnail((900, 1100))
+        buf = io.BytesIO(); im.save(buf, "JPEG", quality=85)
+        src = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+        rot = e["html"].get("rotulo", "")
+        if im.width > im.height:
+            estilo = ' style="width:560px;height:auto"'; pos = "left:50%;top:880px;transform:translateX(-50%) rotate(-2deg)"
+        else:
+            estilo = ''; pos = "right:46px;top:300px;transform:rotate(3deg)"
+        body = (f'<div style="position:absolute;{pos}"><div class="pipc"><img src="{src}"{estilo}></div>'
+                + (f'<div class="pipl">{rot}</div>' if rot else '') + '</div>')
+    elif t == "hook": body = f'<div class="wrap" style="top:150px"><div class="hook">{e["html"]["texto"]}</div></div>'
+    elif t == "pergunta": body = f'<div class="wrap" style="top:210px"><div class="perg">{e["html"]["texto"]}</div></div>'
+    elif t.startswith("card"): body = f'<div class="wrap" style="top:190px">{e["html"]}</div>'
     elif t == "nota": body = f'<div class="wrap" style="top:170px"><div class="nota"><div class="n">9,3</div><div><b>Fantástico</b><span>nota dos hóspedes no Booking</span></div></div></div>'
     elif t in ("chips", "chips2"): body = '<div class="wrap" style="top:200px"><div class="chips">' + "".join(f'<div class="chip">{c}</div>' for c in e["html"]) + '</div></div>'
     elif t == "cardtag": body = f'<div class="wrap" style="top:190px">{e["html"]}</div>'
@@ -287,8 +319,10 @@ def whoosh(out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("entrada"); ap.add_argument("--modo", default="organico", choices=["organico", "anuncio"])
-    ap.add_argument("--saida", default="saida.mp4"); ap.add_argument("--roteiro", default=None); ap.add_argument("--corrige", default=None); ap.add_argument("--manter", action="store_true")
+    ap.add_argument("--saida", default="saida.mp4"); ap.add_argument("--roteiro", default=None); ap.add_argument("--corrige", default=None); ap.add_argument("--regras", default=None); ap.add_argument("--nome-inicio", type=float, default=0.4); ap.add_argument("--manter", action="store_true")
     a = ap.parse_args()
+    global REGRAS_EXTERNAS
+    if a.regras: REGRAS_EXTERNAS = json.load(open(a.regras, encoding="utf-8"))
     tmp = Path(tempfile.mkdtemp(prefix="edit_"))
     print("1/6 normalizando"); n = tmp / "n.mp4"; normalizar(a.entrada, n)
     print("2/6 cortando pausas"); segs = segmentos_fala(n, duration(n)); c = tmp / "c.mp4"; cortar(n, segs, c)
@@ -336,8 +370,9 @@ def main():
             g.append(f"[{k}:v]format=yuva420p,fade=t=in:st=0:d=0.18:alpha=1,fade=t=out:st={d-0.18:.2f}:d=0.18:alpha=1,setpts=PTS+{e['start']:.2f}/TB[bk{i}]")
             g.append(f"{last}[bk{i}]overlay=eof_action=pass:shortest=0[ob{i}]"); last = f"[ob{i}]"; e["_k"] = k; k += 1
     # nome nos 3 primeiros segundos
-    g.append(f"[1:v]format=rgba,fade=t=in:st=0.4:d=0.25:alpha=1,fade=t=out:st=2.0:d=0.3:alpha=1[nm]")
-    g.append(f"{last}[nm]overlay=x=0:y='if(lt(t,0.7),40*(1-(t-0.4)/0.3),0)':enable='between(t,0.4,2.3)'[o_nm]"); last = "[o_nm]"
+    n0 = a.nome_inicio
+    g.append(f"[1:v]format=rgba,fade=t=in:st={n0:.2f}:d=0.25:alpha=1,fade=t=out:st={n0+1.6:.2f}:d=0.3:alpha=1[nm]")
+    g.append(f"{last}[nm]overlay=x=0:y='if(lt(t,{n0+0.3:.2f}),40*(1-(t-{n0:.2f})/0.3),0)':enable='between(t,{n0:.2f},{n0+1.9:.2f})'[o_nm]"); last = "[o_nm]"
     # callouts
     for i, e in enumerate(plano):
         if "png" in e:

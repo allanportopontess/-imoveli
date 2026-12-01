@@ -1,0 +1,63 @@
+[
+ {
+  "rx": "rapaz|vou te contar",
+  "tipo": "hook",
+  "texto": "Os <em>erros</em> que eu cometi<br>no meu flat",
+  "dur": 2.6
+ },
+ {
+  "rx": "v[aá]rios erros",
+  "tipo": "pip",
+  "img": "/tmp/claude-0/-home-user--imoveli/7e5a51a9-7e79-5121-8c61-f28ba1055ef5/images/15.jpg",
+  "rotulo": "Durante a obra",
+  "dur": 2.4
+ },
+ {
+  "rx": "airbnb",
+  "tipo": "chips2",
+  "chips": [
+   "Airbnb",
+   "Booking"
+  ],
+  "dur": 1.6
+ },
+ {
+  "rx": "tentar e acertar|consegui finalmente",
+  "tipo": "pip",
+  "img": "/home/user/-imoveli/anuncios/fotos/depois-sala-916.webp",
+  "rotulo": "Depois dos ajustes",
+  "dur": 2.4
+ },
+ {
+  "rx": "9\\s?,\\s?3",
+  "tipo": "nota",
+  "dur": 2.4,
+  "asset": "depois_quarto"
+ },
+ {
+  "rx": "guia chamado|arquiteto anfitri",
+  "tipo": "pip",
+  "img": "/tmp/claude-0/-home-user--imoveli/7e5a51a9-7e79-5121-8c61-f28ba1055ef5/images/2.webp",
+  "rotulo": "Guia Arquiteto Anfitrião",
+  "dur": 2.6
+ },
+ {
+  "rx": "n[aã]o cometer",
+  "tipo": "cardok",
+  "card": [
+   "check",
+   "Para você não errar",
+   "o que eu aprendi na prática"
+  ],
+  "dur": 2.2
+ },
+ {
+  "rx": "valor exclusivo",
+  "tipo": "cardval",
+  "card": [
+   "tag",
+   "Valor exclusivo"
+  ],
+  "dur": 2.0
+ }
+]
