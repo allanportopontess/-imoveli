@@ -45,7 +45,7 @@ const RISCO = [
 
     // fecha banner de cookies (recusa primeiro) sem sair da página
     let banner = false;
-    for (const rx of [/recusar|rejeitar|negar|n[aã]o aceitar/i, /aceitar|concordo|entendi|ok/i]) {
+    for (const rx of [/^\s*(recusar|rejeitar|negar|n[aã]o aceitar)/i, /^\s*(aceitar|concordo|entendi|ok|fechar)\b/i]) {
       const b = page.getByRole('button', { name: rx });
       if (await b.count()) { banner = true; await b.first().click().catch(() => {}); await page.waitForTimeout(400); break; }
     }
