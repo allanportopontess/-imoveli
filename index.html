@@ -477,8 +477,8 @@ footer .credits { max-width: 62ch; }
             <div class="field"><label for="pet">Pet</label><select id="pet"><option value="não">Não</option><option value="sim">Sim</option></select></div>
           </div>
           <div class="field"><label for="reason">Motivo da viagem</label><select id="reason"><option>Trabalho</option><option>Lazer</option><option>São João</option><option>Temporada longa</option><option>Outro</option></select></div>
-          <a class="btn btn-wa" id="send" href="https://wa.me/5581991047095" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.7-.6Z"/></svg>Consultar no WhatsApp</a>
-          <div class="phone">WhatsApp <code id="phone">(81) 99104-7095</code><button type="button" class="copy" id="copy">Copiar</button></div>
+          <a class="btn btn-wa" id="send" href="https://wa.me/5581992145178" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.7-.6Z"/></svg>Consultar no WhatsApp</a>
+          <div class="phone">WhatsApp <code id="phone">(81) 99214-5178</code><button type="button" class="copy" id="copy">Copiar</button></div>
           <p class="note">Prefere a garantia da plataforma? <a href="https://www.airbnb.com.br/rooms/1765204509216637262" target="_blank" rel="noopener">Reserve pelo Airbnb</a>.</p>
         </aside>
       </div>
@@ -631,13 +631,13 @@ footer .credits { max-width: 62ch; }
   </div>
 </footer>
 
-<a class="float-wa" href="https://wa.me/5581991047095?text=Ol%C3%A1%2C%20Allan!%20Vi%20o%20Flat%20Ref%C3%BAgio%20Urbano%20e%20quero%20saber%20a%20disponibilidade." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+<a class="float-wa" href="https://wa.me/5581992145178?text=Ol%C3%A1%2C%20Allan!%20Vi%20o%20Flat%20Ref%C3%BAgio%20Urbano%20e%20quero%20saber%20a%20disponibilidade." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.7-.6Z"/></svg>
 </a>
 
 <script>
 (function () {
-  var PHONE = "5581991047095";
+  var PHONE = "5581992145178";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var nav = document.getElementById("nav");
@@ -782,7 +782,7 @@ footer .credits { max-width: 62ch; }
     var btn = this, code = document.getElementById("phone");
     function selectIt() { var r = document.createRange(); r.selectNodeContents(code); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
     try {
-      navigator.clipboard.writeText("+55 81 99104-7095").then(function () { btn.textContent = "Copiado"; setTimeout(function () { btn.textContent = "Copiar"; }, 1800); }, selectIt);
+      navigator.clipboard.writeText("+55 81 99214-5178").then(function () { btn.textContent = "Copiado"; setTimeout(function () { btn.textContent = "Copiar"; }, 1800); }, selectIt);
     } catch (err) { selectIt(); }
   });
 })();
