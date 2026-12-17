@@ -254,6 +254,15 @@ select { font: 500 15px var(--body); color: var(--ink); background: #fff; border
 .tip b { font-weight: 600; }
 .tip span { font-size: 14px; color: var(--soft); }
 
+/* Regras da casa */
+.rules { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 6vw, 96px); }
+.rules-body { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.rules-body h3 { font-size: clamp(20px, 2vw, 24px); }
+.rules-body ul, .rules-body ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.rules-body li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.rules-body .thanks { color: var(--soft); }
+@media (max-width: 960px) { .rules { grid-template-columns: minmax(0, 1fr); } }
+
 /* FAQ e rodapé */
 .faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 6vw, 96px); }
 details { border-bottom: 1px solid var(--line); padding: 20px 0; }
@@ -583,6 +592,29 @@ footer .credits { max-width: 62ch; }
         <div class="tip rise"><b>Recife</b><span>Cerca de 130 km pela BR-232.</span></div>
         <div class="tip rise"><b>São João</b><span>Reserve com meses de antecedência: a cidade lota.</span></div>
         <div class="tip rise"><b>Via Parque</b><span>O flat fica no início da principal via de lazer e atividade física da cidade.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="regras" style="padding-bottom:0">
+    <div class="wrap rules">
+      <div class="head rise" style="margin:0"><span class="label">Regras da casa</span><h2>🏡 Regras da casa – Flat Refúgio Urbano</h2></div>
+      <div class="rules-body rise">
+        <h3>📍 Informações da estadia</h3>
+        <ul>
+          <li>Self-check-in pelo cofre de chaves. O código é enviado 30 minutos antes da sua entrada.</li>
+          <li>O flat tem Wi-Fi. A senha está no local.</li>
+        </ul>
+        <h3>📋 Regras</h3>
+        <ol>
+          <li>1. 🚭 É proibido fumar em qualquer ambiente do flat. Isso vale para cigarro, charuto, narguilé e vape.</li>
+          <li>2. 🎉 Não são permitidos festas, eventos ou barulho excessivo.</li>
+          <li>3. 👥 Só podem entrar os hóspedes da reserva. Visitas exigem autorização prévia do anfitrião.</li>
+          <li>4. 🐾 Só aceitamos pets de pequeno porte, com autorização prévia e taxa adicional.</li>
+          <li>5. ❄ Mantenha as janelas fechadas enquanto o ar-condicionado estiver ligado.</li>
+          <li>6. ⚖ Todas as regras devem ser respeitadas. Se alguma for descumprida, o anfitrião tomará as medidas cabíveis e cobrará as taxas e os danos correspondentes, conforme a Lei nº 8.245/1991 (arts. 48 a 50, locação por temporada), os arts. 186 e 927 do Código Civil e as políticas da plataforma da reserva.</li>
+        </ol>
+        <p class="thanks">Obrigado por cuidar do espaço. Boa estadia! 🏠</p>
       </div>
     </div>
   </section>
