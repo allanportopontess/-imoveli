@@ -31,7 +31,9 @@
   function salvar() {
     localStorage.setItem(CHAVE, JSON.stringify(estado));
   }
-  const isPro = () => DEMO_PRO && estado.plano === 'pro'; // sem cobrança real, publicado é sempre Grátis
+  // Com o Supabase configurado, o Pro vem da assinatura; sem ele, só da demonstração local.
+  const Conta = window.Conta;
+  const isPro = () => Conta.ativo ? Conta.pro() : DEMO_PRO && estado.plano === 'pro';
   const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const base = () => R.mesclarBase(estado.config);
   const brl = (v) => 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -254,7 +256,8 @@
     planos() {
       return `
         <h1>Planos</h1>
-        <p class="muted">Assinatura Pro em breve.</p>
+        <p class="muted">${Conta.ativo ? 'Assinatura mensal. Cancele quando quiser.' : 'Assinatura Pro em breve.'}</p>
+        ${Conta.ativo ? blocoConta() : ''}
         <div class="planos">
           <div class="card plano">
             <h3>Grátis</h3>
@@ -265,10 +268,7 @@
             <h3>Pro</h3>
             <div class="preco">R$ 29,90 <small>/mês</small></div>
             <ul><li>Casos ilimitados</li><li>Leitura automática de documentos</li><li>Relatório em PDF do que falta</li><li>Proposta completa para WhatsApp</li><li>Simulações salvas</li></ul>
-            ${DEMO_PRO
-              ? `<button class="btn primario largo" data-action="pro-toggle">${isPro() ? 'Desativar Pro (demonstração)' : 'Ativar Pro (demonstração)'}</button>
-                 <p class="muted" style="margin-top:8px">Modo de teste: sem cobrança. Na publicação, a assinatura será ligada ao Mercado Pago ou Stripe.</p>`
-              : '<button class="btn primario largo" data-action="assinar">Pro em breve</button>'}
+            ${botaoPro()}
           </div>
         </div>
         <div class="card" style="margin-top:12px">
@@ -282,6 +282,37 @@
         <details><summary>Posso cancelar?</summary><p class="muted">Sim, a qualquer momento, sem multa.</p></details>`;
     }
   };
+
+  function botaoPro() {
+    if (!Conta.ativo) {
+      return DEMO_PRO
+        ? `<button class="btn primario largo" data-action="pro-toggle">${isPro() ? 'Desativar' : 'Ativar'} Pro (demonstração)</button>`
+        : '<button class="btn primario largo" disabled>Pro em breve</button>';
+    }
+    if (!Conta.usuario()) return '<p class="muted">Entre ou crie sua conta acima para assinar.</p>';
+    if (Conta.renova()) return '<p><b>Sua assinatura está ativa.</b></p><button class="btn perigo largo" data-action="conta-cancelar">Cancelar assinatura</button>';
+    return `${Conta.pro() ? `<p class="muted">Cancelada. Pro liberado até ${data(Conta.pagoAte())}.</p>` : ''}
+      <label for="mp-email">E-mail da sua conta Mercado Pago</label>
+      <input id="mp-email" type="email" value="${esc(Conta.usuario().email)}">
+      <div class="acoes"><button class="btn primario largo" data-action="conta-assinar">Assinar Pro — R$ 29,90/mês</button>
+      <button class="btn largo" data-action="conta-sincronizar">Já paguei, atualizar</button></div>`;
+  }
+
+  function blocoConta() {
+    const u = Conta.usuario();
+    if (u) {
+      return `<div class="card"><p class="muted">Conectado como ${esc(u.email)}</p>
+        <div class="acoes"><button class="btn pequeno" data-action="conta-sair">Sair</button>
+        <button class="btn pequeno perigo" data-action="conta-excluir">Excluir minha conta</button></div></div>`;
+    }
+    return `<form id="form-conta" class="card">
+      <label for="conta-email">E-mail</label><input id="conta-email" type="email" required autocomplete="email">
+      <label for="conta-senha">Senha (mínimo 6 caracteres)</label><input id="conta-senha" type="password" required minlength="6" autocomplete="current-password">
+      <label class="check"><input type="checkbox" id="conta-lgpd"> Autorizo o uso do meu e-mail para acesso e cobrança (LGPD)</label>
+      <div class="acoes"><button class="btn primario" type="submit" value="entrar">Entrar</button>
+      <button class="btn" type="submit" value="cadastrar">Criar conta</button></div>
+    </form>`;
+  }
 
   function cardCaso(c) {
     const r = R.resumoChecklist(c.classificacao || {}, c.marcacoes || {});
@@ -397,6 +428,12 @@
   document.addEventListener('submit', (e) => {
     e.preventDefault();
     const f = e.target;
+    if (f.id === 'form-conta') {
+      const acao = e.submitter && e.submitter.value === 'cadastrar' ? 'cadastrar' : 'entrar';
+      if (acao === 'cadastrar' && !document.getElementById('conta-lgpd').checked) return toast('Marque a autorização para criar a conta.');
+      Conta[acao](document.getElementById('conta-email').value.trim(), document.getElementById('conta-senha').value)
+        .catch((err) => toast(err.message));
+    }
     if (f.id === 'form-caso') {
       const nome = document.getElementById('caso-nome').value.trim();
       if (!nome) return toast('Informe o nome do cliente.');
@@ -430,6 +467,15 @@
     const acao = el.dataset.action;
     const c = estado.casos.find((x) => x.id === el.dataset.caso);
 
+    if (acao.startsWith('conta-')) {
+      const nome = acao.slice(6);
+      if (nome === 'cancelar' && !confirm('Cancelar a assinatura? O Pro vale até o fim do período já pago.')) return;
+      if (nome === 'excluir' && !confirm('Excluir sua conta e cancelar a assinatura? Os casos deste aparelho se apagam em Ajustes.')) return;
+      const arg = nome === 'assinar' ? document.getElementById('mp-email').value.trim() : undefined;
+      el.disabled = true;
+      Conta[nome](arg).catch((err) => { toast(err.message); el.disabled = false; });
+      return;
+    }
     if (acao === 'classificar') {
       const texto = document.getElementById('texto-doc').value;
       if (!texto.trim()) return toast('Cole o texto do documento primeiro.');
@@ -537,9 +583,9 @@
   });
 
   window.addEventListener('hashchange', render);
+  Conta.iniciar(render);
   window.addEventListener('DOMContentLoaded', () => {
     render();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   });
-  if (document.readyState !== 'loading') { render(); }
 })();

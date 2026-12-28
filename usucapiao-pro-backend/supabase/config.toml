@@ -1,0 +1,3 @@
+# O Mercado Pago não envia token do Supabase: o webhook valida a assinatura própria dele.
+[functions.mp-webhook]
+verify_jwt = false
