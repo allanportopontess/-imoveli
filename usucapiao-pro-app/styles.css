@@ -108,7 +108,9 @@ summary { cursor: pointer; font-weight: 600; }
 @media print {
   html, body { background: #fff; color: #000; padding: 0; }
   .topo, .tabbar, .toast, .no-print { display: none !important; }
+  main > :not(.relatorio) { display: none !important; }
   .relatorio { display: block; }
+  .relatorio .muted { color: #444; }
   .card, .item, .faixa { border-color: #bbb; background: #fff; color: #000; }
   .tag { color: #000 !important; background: #eee !important; }
   .container { max-width: none; }

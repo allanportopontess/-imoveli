@@ -81,3 +81,10 @@ test('calculadora: serviço ou profissão inválidos lançam erro', () => {
   assert.throws(() => R.calcularHonorarios({ profissao: 'arquiteto', servico: 'x' }));
   assert.throws(() => R.calcularHonorarios({ profissao: 'x', servico: 'laudo' }));
 });
+
+test('termo negado não conta como presente', () => {
+  assert.equal(R.classificarTexto('Falta a planta baixa.').planta_baixa.status, 'a conferir');
+  assert.equal(R.classificarTexto('Imóvel sem memorial descritivo.').memorial.status, 'a conferir');
+  assert.equal(R.classificarTexto('Falta planta baixa. Segue planta baixa atualizada.').planta_baixa.status, 'presente');
+  assert.equal(R.classificarTexto('Posse mansa e pacífica, sem oposição.').posse.status, 'presente');
+});

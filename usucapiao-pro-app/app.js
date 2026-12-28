@@ -9,8 +9,9 @@
 
   // ====== CONFIGURAÇÕES DO PRODUTO (ajuste aqui) ======
   const CHAVE = 'usucapiao-pro-v1';
-  const DEMO_PRO = true;                       // deixe true só para testar. Antes de publicar, troque para false.
-  const KIT_URL = 'https://pay.hotmart.com/COLOQUE-O-LINK-DO-KIT';  // link do checkout Hotmart do Kit (R$ 47)
+  // Pro de demonstração só funciona no seu computador (arquivo aberto ou localhost). Publicado, fica bloqueado.
+  const DEMO_PRO = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+  const KIT_URL = 'https://pay.hotmart.com/C106999952U?bid=1786569349290';  // link do checkout Hotmart do Kit (R$ 47)
   const LIMITE_GRATIS_CASOS = 1;
   const TIPOS_CASO = ['Usucapião especial urbana (até 250 m²)', 'Usucapião extraordinária', 'Usucapião ordinária', 'Usucapião extrajudicial (cartório)'];
 
@@ -30,7 +31,7 @@
   function salvar() {
     localStorage.setItem(CHAVE, JSON.stringify(estado));
   }
-  const isPro = () => estado.plano === 'pro';
+  const isPro = () => DEMO_PRO && estado.plano === 'pro'; // sem cobrança real, publicado é sempre Grátis
   const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const base = () => R.mesclarBase(estado.config);
   const brl = (v) => 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -147,7 +148,10 @@
 
         <h2>Ler documento (Pro)</h2>
         ${isPro() ? `
-          <p class="muted">Cole aqui o texto do documento (escritura, matrícula, memorial, certidões). O app marca o que encontrou e mostra o trecho.</p>
+          <p class="muted">Envie um PDF ou foto (escritura, matrícula, memorial, certidões), ou cole o texto. O arquivo é lido no seu aparelho.</p>
+          <label for="arquivo-doc">PDF, foto ou texto</label>
+          <input id="arquivo-doc" type="file" accept="application/pdf,image/*,.txt" data-caso="${c.id}">
+          <p id="status-leitura" class="muted" role="status"></p>
           <textarea id="texto-doc" placeholder="Cole o texto do documento aqui…">${esc(c.texto || '')}</textarea>
           <div class="acoes"><button class="btn primario" data-action="classificar" data-caso="${c.id}">Classificar documento</button></div>
         ` : trava('A leitura automática do documento é do plano Pro. Você pode marcar os itens manualmente abaixo.')}
@@ -250,7 +254,7 @@
     planos() {
       return `
         <h1>Planos</h1>
-        <p class="muted">Cancele quando quiser.</p>
+        <p class="muted">Assinatura Pro em breve.</p>
         <div class="planos">
           <div class="card plano">
             <h3>Grátis</h3>
@@ -264,7 +268,7 @@
             ${DEMO_PRO
               ? `<button class="btn primario largo" data-action="pro-toggle">${isPro() ? 'Desativar Pro (demonstração)' : 'Ativar Pro (demonstração)'}</button>
                  <p class="muted" style="margin-top:8px">Modo de teste: sem cobrança. Na publicação, a assinatura será ligada ao Mercado Pago ou Stripe.</p>`
-              : '<button class="btn primario largo" data-action="assinar">Assinar Pro</button>'}
+              : '<button class="btn primario largo" data-action="assinar">Pro em breve</button>'}
           </div>
         </div>
         <div class="card" style="margin-top:12px">
@@ -488,12 +492,37 @@
       estado.plano = isPro() ? 'gratis' : 'pro'; salvar(); render(); toast(isPro() ? 'Pro ativado (demonstração).' : 'Voltou para o Grátis.');
     }
     if (acao === 'assinar') {
-      toast('Assinatura online chega na próxima etapa.');
+      toast('A assinatura online ainda não está aberta.');
     }
   });
 
+  async function lerDocumento(input) {
+    const arquivo = input.files[0];
+    if (!arquivo || !isPro()) return;
+    const casoId = input.dataset.caso;
+    const avisar = (msg) => { const s = document.getElementById('status-leitura'); if (s) s.textContent = msg; };
+    input.disabled = true;
+    try {
+      const { texto, cortado } = await window.Leitor.lerArquivo(arquivo, avisar);
+      const c = estado.casos.find((x) => x.id === casoId);
+      if (!c) return;
+      if (!texto.trim()) throw new Error('Não encontrei texto. Tente uma foto mais nítida.');
+      // Vários documentos se somam: cada leitura é acrescentada ao texto do caso.
+      c.texto = [c.texto, texto].filter(Boolean).join('\n\n');
+      c.classificacao = R.classificarTexto(c.texto);
+      salvar();
+      if (rota().arg === casoId) render();
+      toast(cortado ? `Lidas as primeiras ${cortado} páginas.` : 'Documento lido e classificado.');
+    } catch (err) {
+      avisar(err.message || 'Não consegui ler o arquivo.');
+      input.disabled = false;
+      input.value = '';
+    }
+  }
+
   document.addEventListener('change', (e) => {
     const el = e.target;
+    if (el.id === 'arquivo-doc') return lerDocumento(el);
     if (!el.dataset.campo) return;
     const c = estado.casos.find((x) => x.id === el.dataset.caso);
     if (!c) return;

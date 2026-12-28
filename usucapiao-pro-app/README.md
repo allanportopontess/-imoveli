@@ -1,7 +1,7 @@
 # Usucapião Pro App — v1
 
 App de apoio para arquitetos, engenheiros, peritos e técnicos:
-1. **Checklist de usucapião**: cria um caso por cliente, lê o texto do documento, marca o que está presente, ausente ou a conferir, mostra a prontidão em % e gera relatório em PDF.
+1. **Checklist de usucapião**: cria um caso por cliente, lê PDF, foto ou texto colado, marca o que está presente, ausente ou a conferir, mostra a prontidão em % e gera relatório em PDF.
 2. **Calculadora de honorários**: faixa mínima, sugerida e premium, com detalhamento do cálculo, proposta pronta para WhatsApp e simulações salvas.
 
 Tudo funciona no celular e no computador, sem instalar nada.
@@ -18,7 +18,7 @@ Tudo funciona no celular e no computador, sem instalar nada.
 
 1. Instale o Node.js (versão 18 ou mais nova).
 2. Abra o terminal na pasta do app.
-3. Rode `node --test`. São 11 testes; todos devem passar.
+3. Rode `node --test`. São 12 testes; todos devem passar.
 
 ## 3. Publicar no ar (gratuito e sem terminal)
 
@@ -27,15 +27,12 @@ Tudo funciona no celular e no computador, sem instalar nada.
 3. Em alguns segundos você recebe um link público (ex.: `nome-aleatorio.netlify.app`).
 4. Para usar seu domínio (ex.: `app.allanportoarquiteto.com.br`): em **Domain management**, adicione o domínio e crie o registro CNAME que o Netlify mostrar no seu provedor de DNS.
 
-## 4. Configurações que você precisa mudar antes de publicar
+## 4. Antes de divulgar
 
-Abra `app.js` e altere as três linhas no topo do arquivo:
-
-| Constante | O que colocar | Por quê |
-|---|---|---|
-| `DEMO_PRO` | `false` | Hoje `true` deixa qualquer pessoa virar Pro com um clique. Em produção, precisa ser `false`. |
-| `KIT_URL` | o link do checkout Hotmart do Kit (R$ 47) | Botões de venda do Kit. |
-| `LIMITE_GRATIS_CASOS` | `1` (já está) | Limite do plano Grátis. |
+1. Não precisa alterar código: o link do Kit já está configurado, e o Pro de demonstração só funciona no seu computador (arquivo aberto ou localhost). No site publicado, todo mundo é Grátis.
+2. O app fica em `/index.html` e a página de venda em `/vendas.html`. Use o endereço da página de venda na bio e nos anúncios.
+3. Para testar o Pro: abra `index.html` no computador, vá em **Planos** e ative a demonstração.
+4. A leitura de PDF e foto precisa de internet (baixa a biblioteca na hora). O documento não sai do aparelho.
 
 ## 5. Variáveis de ambiente
 
@@ -68,6 +65,8 @@ Nunca coloque essas chaves dentro dos arquivos do app. Elas vão em painel segur
 | `index.html` | Estrutura da página e menu inferior |
 | `styles.css` | Visual escuro com laranja e impressão em PDF |
 | `app.js` | Telas, botões e salvamento (edite aqui os textos e constantes do produto) |
+| `leitor.js` | Leitura de PDF e foto (OCR) no aparelho |
+| `vendas.html` | Página de venda |
 | `rules.js` | Regras: checklist, classificação do documento e cálculo dos honorários |
 | `rules.test.js` | Testes das regras |
 | `manifest.webmanifest`, `sw.js`, `icon.svg` | Instalação no celular e uso offline |
@@ -78,15 +77,13 @@ Ferramenta de apoio. A validação técnica e jurídica do processo é de respon
 
 ---
 
-## 10. O que ficou de fora da v1 e por quê
+## 10. O que ainda falta
 
-| Item do briefing | Situação na v1 | Próximo passo |
-|---|---|---|
-| Login por e-mail/Google | Não tem | Supabase (exige sua conta e chaves) |
-| Cobrança recorrente | Só simulada (`DEMO_PRO`) | Mercado Pago Assinaturas ou Stripe (exige sua conta) |
-| Leitura de PDF e OCR de imagem | Cole o texto do documento; PDF/foto ainda não são lidos automaticamente | Biblioteca de leitura de PDF e OCR na v2 |
-| Landing page de venda e SEO | Tela de planos com FAQ, sem landing separada | Página de vendas própria, pode ser feita no Lovable ou Carrd |
-| Painel de analytics | Não tem | Plausible ou GA4 com eventos: cadastro, caso criado, cálculo, clique no Kit, assinatura |
-| Stack Next.js + Postgres | Substituída por app em HTML/JS puro | Migrar só quando houver login e cobrança reais |
+| Item | O que depende de você |
+|---|---|
+| Login por e-mail/Google | Conta no Supabase |
+| Cobrança do Pro (R$ 29,90/mês) | Conta no Mercado Pago ou Stripe |
+| Medição de eventos e pixel no app | Escolher o pixel/ferramenta |
+| Validar valores de honorários | Sua conferência com o mercado local e a tabela do CAU |
 
-**Por que a stack mudou:** o briefing pede Next.js, Supabase e Stripe. Eles exigem contas, chaves e manutenção contínua. Para validar a ideia e vender o primeiro lote, uma versão sem servidor entrega o produto funcionando hoje, abre no celular e não tem custo. A migração para o modelo com login e assinatura é um passo separado e só faz sentido depois de ter clientes testando.
+A stack é HTML/JS sem servidor, em vez de Next.js + Postgres. A migração acompanha a entrada de login e cobrança.

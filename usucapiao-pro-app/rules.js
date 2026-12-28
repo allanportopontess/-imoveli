@@ -21,6 +21,19 @@
     return (ini > 0 ? '…' : '') + textoNorm.slice(ini, fim).trim() + (fim < textoNorm.length ? '…' : '');
   }
 
+  // "falta a planta baixa", "sem memorial": o termo aparece, mas o documento não está ali.
+  const NEGACAO = /(falta\w*|sem|nao (possui|tem|ha|consta\w*|apresent\w*)|pendente:?)\s+((a|o|as|os|de|da|do)\s+)?$/;
+
+  /** Primeira ocorrência do termo que não esteja negada; senão a primeira negada. */
+  function localizar(norm, termo) {
+    let negada = -1;
+    for (let i = norm.indexOf(termo); i >= 0; i = norm.indexOf(termo, i + 1)) {
+      if (!NEGACAO.test(norm.slice(Math.max(0, i - 30), i))) return { i, negada: false };
+      if (negada < 0) negada = i;
+    }
+    return negada < 0 ? null : { i: negada, negada: true };
+  }
+
   function arredondar(valor, passo) {
     return Math.round(valor / passo) * passo;
   }
@@ -75,16 +88,20 @@
     const resultado = {};
     CHECKLIST.forEach((item) => {
       let achado = null;
-      for (const termo of item.strong) {
-        const i = norm.indexOf(termo);
-        if (i >= 0) { achado = { status: STATUS.PRESENTE, trecho: trechoEm(norm, i, termo.length) }; break; }
-      }
-      if (!achado) {
-        for (const termo of item.weak) {
-          const i = norm.indexOf(termo);
-          if (i >= 0) { achado = { status: STATUS.CONFERIR, trecho: trechoEm(norm, i, termo.length) }; break; }
+      let negado = null;
+      const tentar = (termos, status) => {
+        for (const termo of termos) {
+          if (achado) return;
+          const r = localizar(norm, termo);
+          if (!r) continue;
+          const trecho = trechoEm(norm, r.i, termo.length);
+          if (r.negada) negado = negado || { status: STATUS.CONFERIR, trecho };
+          else achado = { status, trecho };
         }
-      }
+      };
+      tentar(item.strong, STATUS.PRESENTE);
+      tentar(item.weak, STATUS.CONFERIR);
+      achado = achado || negado;
       resultado[item.id] = achado || { status: STATUS.AUSENTE, trecho: '' };
     });
     return resultado;
