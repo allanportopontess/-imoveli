@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="description" content="Checklist de usucapião e calculadora de honorários para arquitetos, engenheiros e peritos.">
+  <title>Usucapião Pro App</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="topo">
+    <a href="#inicio" class="marca">Usucapião <span>Pro</span></a>
+    <span id="badge-plano" class="badge">Grátis</span>
+  </header>
+
+  <main id="app" aria-live="polite"></main>
+
+  <nav class="tabbar" aria-label="Navegação principal">
+    <a href="#inicio" data-rota="inicio">Início</a>
+    <a href="#casos" data-rota="casos">Casos</a>
+    <a href="#calculadora" data-rota="calculadora">Calculadora</a>
+    <a href="#simulacoes" data-rota="simulacoes">Salvos</a>
+    <a href="#config" data-rota="config">Ajustes</a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
