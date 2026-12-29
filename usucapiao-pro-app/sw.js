@@ -1,5 +1,5 @@
 // Cache do casco do app para funcionar offline depois da primeira visita.
-const CACHE = 'usucapiao-pro-v3';
+const CACHE = 'usucapiao-pro-v4';
 const ARQUIVOS = ['./', './index.html', './styles.css', './rules.js', './config.js', './conta.js', './app.js', './leitor.js', './vendas.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {
